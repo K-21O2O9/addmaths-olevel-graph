@@ -1,33 +1,62 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Basic meta tags for character set and mobile viewport -->
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
     <title>O Level Additional Mathematics (4037) Interactive Graphs</title>
     
-    <!-- Tailwind CSS for styling -->
+    <!-- Importing Tailwind CSS via CDN for rapid styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts -->
+    <!-- Pulling in the Inter font from Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- MathJax (Version 3) for rendering mathematical formulas with crisp SVG output on mobile/Retina -->
+    <!-- Setting up MathJax configuration before loading the script -->
     <script>
+        // Use version 3 of MathJax for rendering latex
         MathJax = {
-            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
-            svg: { fontCache: 'global' }
+            tex: { 
+                // Set the delimiters for inline math
+                inlineMath: [['$', '$'], ['\\(', '\\)']] 
+            },
+            svg: { 
+                // Cache fonts globally to speed up rendering
+                fontCache: 'global' 
+            }
         };
     </script>
+    <!-- Load MathJax asynchronously -->
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
-        /* Custom scrollbar for a cleaner look */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Base body styles */
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc; 
+        }
         
+        /* =========================================
+           SCROLLBAR STYLING
+           Making the default scrollbar look less ugly
+           ========================================= */
+        ::-webkit-scrollbar { 
+            width: 6px; 
+            height: 6px; 
+        }
+        ::-webkit-scrollbar-track { 
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb { 
+            background: #cbd5e1; 
+            border-radius: 4px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { 
+            background: #94a3b8; 
+        }
+        
+        /* Glassmorphism effect for the panels */
         .glass-panel {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
@@ -35,83 +64,157 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
         }
         
+        /* Setup for the main graphing area */
         #graphCanvas {
             cursor: crosshair;
-            touch-action: none; /* Prevent browser handling of touch to allow custom drag */
-            display: block; /* Ensure it behaves correctly in flex layout */
+            /* touch-action: none is required here so android chrome doesn't try to pull-to-refresh */
+            touch-action: none; 
+            display: block;
+            /* Stop text selection when dragging */
+            -webkit-user-select: none;
+            user-select: none;
+            /* Hide the blue tap highlight on mobile */
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+        }
+
+        /* Styles for the zoom controls */
+        .graph-ctrl-btn {
+            /* manipulation touch-action stops the 300ms tap delay on old phones */
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            z-index: 30;
+            pointer-events: auto;
+        }
+
+        /* Hiding the up/down arrows (spin buttons) on number inputs for a cleaner look */
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
         }
     </style>
 </head>
 <body class="flex flex-col lg:flex-row min-h-screen text-slate-800 bg-slate-50 font-sans">
 
-    <!-- Sidebar / Navigation -->
+    <!-- =========================================
+         SIDEBAR NAVIGATION
+         ========================================= -->
     <aside class="w-full lg:w-64 bg-slate-900 text-white flex flex-col shadow-xl z-30 lg:h-screen lg:sticky lg:top-0 flex-shrink-0">
+        <!-- Sidebar Header -->
         <div class="p-4 border-b border-slate-700 flex justify-between items-center">
             <div>
                 <h1 class="text-xl font-bold text-blue-400">Add Maths 4037</h1>
                 <p class="text-xs text-slate-400 mt-1">made by K210209♤ Studios</p>
             </div>
-            <!-- Mobile Menu Toggle -->
+            
+            <!-- Hamburger menu button for mobile only -->
             <button id="mobile-menu-btn" class="lg:hidden text-slate-300 hover:text-white focus:outline-none p-1">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
             </button>
         </div>
+        
+        <!-- Container where JS will inject the navigation buttons -->
         <div class="flex-1 overflow-y-auto py-2 hidden lg:block" id="nav-container">
-            <!-- Nav buttons will be injected here via JS -->
+            <!-- Nav buttons go here -->
         </div>
+        
+        <!-- Footer info for the sidebar -->
         <div class="p-4 text-xs text-slate-500 border-t border-slate-700 text-center hidden lg:block">
             Cambridge O Level (2025-2027)
         </div>
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- =========================================
+         MAIN CONTENT AREA
+         ========================================= -->
     <main class="flex-1 flex flex-col min-w-0">
         
-        <!-- Header Info -->
+        <!-- Top header showing the current graph title and formula -->
         <header class="bg-white px-4 lg:px-6 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:justify-between lg:items-center shadow-sm z-10 gap-2">
             <div class="min-w-0">
+                <!-- Title gets updated via JS -->
                 <h2 id="graph-title" class="text-xl lg:text-2xl font-bold text-slate-800 truncate">Quadratic Function</h2>
-                <!-- overflow-x-auto allows long formulas to scroll on mobile -->
+                
+                <!-- Formula container - allows scrolling if equation is too long -->
                 <div class="overflow-x-auto pb-1 mt-1 max-w-full">
                     <div id="graph-formula" class="text-base lg:text-lg text-blue-600 whitespace-nowrap min-h-[32px] flex items-center">
-                        <!-- MathJax Formula -->
+                        <!-- MathJax Formula injected here -->
                     </div>
                 </div>
             </div>
+            
+            <!-- Instructions for desktop users -->
             <div class="hidden lg:block text-right flex-shrink-0">
                 <div class="text-sm text-slate-500 font-medium">Interactive mode</div>
                 <div class="text-xs text-slate-400">Hover graph to see tangents & derivatives</div>
             </div>
         </header>
 
-        <!-- Dynamic Workspace -->
+        <!-- Main workspace containing the canvas and control panel -->
         <div class="flex-1 flex flex-col lg:flex-row p-4 gap-4">
             
-            <!-- Graphing Canvas -->
+            <!-- CANVAS CONTAINER -->
             <div class="flex-1 min-h-[50vh] lg:min-h-[500px] glass-panel rounded-2xl relative overflow-hidden flex flex-col shadow-lg border border-slate-200">
                 
-                <!-- Overlay for interactivity info -->
+                <!-- Tooltip that shows up when hovering over the graph -->
                 <div class="absolute top-4 left-4 bg-white/95 px-3 py-2 rounded-lg text-sm font-mono shadow border border-slate-100 pointer-events-none z-20 opacity-0 transition-opacity duration-200" id="tooltip">
                     <div id="tt-coords" class="text-slate-600">x: 0, y: 0</div>
                     <div id="tt-deriv" class="text-blue-600 font-bold mt-1">dy/dx: 0</div>
                 </div>
 
+                <!-- Zoom Controls Container -->
+                <div class="absolute bottom-4 right-4 flex gap-2 z-10" style="z-index: 30; pointer-events: auto;">
+                    
+                    <!-- Zoom In Button -->
+                    <button id="btn-zoom-in" type="button" aria-label="Zoom in" class="graph-ctrl-btn bg-white/95 hover:bg-white text-slate-700 p-2 rounded-lg shadow-md border border-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 active:bg-blue-50">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    </button>
+                    
+                    <!-- Zoom Out Button -->
+                    <button id="btn-zoom-out" type="button" aria-label="Zoom out" class="graph-ctrl-btn bg-white/95 hover:bg-white text-slate-700 p-2 rounded-lg shadow-md border border-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 active:bg-blue-50">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                    </button>
+                    
+                    <!-- Reset View Button -->
+                    <button id="btn-reset" type="button" aria-label="Reset view" class="graph-ctrl-btn bg-white/95 hover:bg-white text-slate-700 px-3 py-2 rounded-lg shadow-md border border-slate-200 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 active:bg-blue-50">
+                        Reset
+                    </button>
+                </div>
+
+                <!-- The actual HTML5 Canvas element -->
                 <canvas id="graphCanvas" class="w-full h-full bg-white"></canvas>
             </div>
 
-            <!-- Control Panel -->
+            <!-- RIGHT SIDE CONTROL PANEL -->
             <div class="w-full lg:w-80 flex flex-col gap-4">
-                <!-- Parameters Card -->
+                
+                <!-- Parameters Card (Sliders) -->
                 <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b pb-2">Parameters</h3>
+                    <div class="flex justify-between items-center mb-4 border-b pb-2">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Parameters</h3>
+                        <span class="text-[10px] text-slate-400 uppercase tracking-wider">Type to set</span>
+                    </div>
+                    
+                    <!-- Sliders get injected in here -->
                     <div id="controls-container" class="space-y-4">
-                        <!-- Dynamic sliders injected here -->
+                        <!-- Dynamic sliders & inputs injected here -->
                     </div>
                 </div>
 
-                <!-- Analysis/Features Card -->
+                <!-- Analysis Features Card (Roots, Turning points, etc) -->
                 <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-200 flex-1">
                     <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b pb-2">Analysis (Syllabus)</h3>
+                    
+                    <!-- Text data injected here -->
                     <div id="features-container" class="space-y-3 text-sm text-slate-600 overflow-x-auto">
                         <!-- Dynamic features (turning points, asymptotes) injected here -->
                     </div>
@@ -120,22 +223,31 @@
         </div>
     </main>
 
+    <!-- =========================================
+         MAIN JAVASCRIPT LOGIC
+         ========================================= -->
     <script>
-        
-        // --- 1. CONFIGURATION DICTIONARY (Syllabus 4037) ---
-        // Each object represents a graph type in the syllabus, containing its standard equation,
-        // parameter definitions, evaluation function, derivative function, and feature analysis.
+        // ==========================================
+        // 1. CONFIGURATION DICTIONARY
+        // Holds all the math logic for each graph type
+        // Expanded this so it's easier to read/edit later
+        // ==========================================
         const SYLLABUS_GRAPHS = {
+            
+            // --- LINEAR GRAPH ---
             linear: {
-                id: 'linear', category: 'Functions', title: 'Straight-Line Graph',
+                id: 'linear', 
+                category: 'Functions', 
+                title: 'Straight-Line Graph',
                 latex: 'y = mx + c',
                 params: [
                     { id: 'm', label: 'm (Gradient)', min: -5, max: 5, step: 0.1, default: 2 },
                     { id: 'c', label: 'c (y-intercept)', min: -10, max: 10, step: 0.5, default: -1 }
                 ],
-                fn: (x, p) => p.m * x + p.c,
-                deriv: (x, p) => p.m, // Constant derivative
+                fn: (x, p) => p.m * x + p.c, // y value
+                deriv: (x, p) => p.m,        // derivative (constant for linear)
                 features: (p) => {
+                    // calc root if m isn't 0
                     let root = (p.m !== 0) ? (-p.c / p.m).toFixed(2) : 'None';
                     return [
                         { label: 'Gradient ($dy/dx$)', value: p.m.toFixed(2) },
@@ -149,8 +261,12 @@
                     return { points: pts };
                 }
             },
+            
+            // --- QUADRATIC GRAPH ---
             quadratic: {
-                id: 'quadratic', category: 'Quadratic Functions', title: 'Quadratic Polynomial',
+                id: 'quadratic', 
+                category: 'Quadratic Functions', 
+                title: 'Quadratic Polynomial',
                 latex: 'y = ax^2 + bx + c',
                 params: [
                     { id: 'a', label: 'a', min: -5, max: 5, step: 0.1, default: 1 },
@@ -160,11 +276,15 @@
                 fn: (x, p) => p.a * x*x + p.b * x + p.c,
                 deriv: (x, p) => 2 * p.a * x + p.b,
                 features: (p) => {
+                    // b^2 - 4ac
                     let discriminant = p.b*p.b - 4*p.a*p.c;
+                    
+                    // figure out what kind of roots we have based on disc
                     let rootStr = 'No real roots';
                     if (discriminant > 0) rootStr = '2 distinct real roots';
                     else if (discriminant === 0) rootStr = '2 equal real roots';
                     
+                    // calc turning point
                     let tpX = p.a !== 0 ? -p.b / (2 * p.a) : 0;
                     let tpY = p.a !== 0 ? p.a*tpX*tpX + p.b*tpX + p.c : p.c;
                     let tpType = p.a > 0 ? 'Minimum' : (p.a < 0 ? 'Maximum' : 'None');
@@ -177,9 +297,11 @@
                 },
                 plotFeatures: (p) => {
                     let pts = [{ x: 0, y: p.c, label: 'y-int' }];
+                    // plot turning point
                     if (p.a !== 0) {
                         pts.push({ x: -p.b/(2*p.a), y: p.a*Math.pow(-p.b/(2*p.a),2) + p.b*(-p.b/(2*p.a)) + p.c, label: 'TP' });
                     }
+                    // plot roots if they exist
                     let disc = p.b*p.b - 4*p.a*p.c;
                     if (disc >= 0 && p.a !== 0) {
                         pts.push({ x: (-p.b + Math.sqrt(disc))/(2*p.a), y: 0, label: 'root' });
@@ -188,8 +310,12 @@
                     return { points: pts };
                 }
             },
+            
+            // --- CUBIC GRAPH ---
             cubic: {
-                id: 'cubic', category: 'Factors of Polynomials', title: 'Cubic Function (Product form)',
+                id: 'cubic', 
+                category: 'Factors of Polynomials', 
+                title: 'Cubic Function (Product form)',
                 latex: 'y = a(x-p)(x-q)(x-r)',
                 params: [
                     { id: 'a', label: 'a (Scale)', min: -3, max: 3, step: 0.1, default: 0.5 },
@@ -199,8 +325,8 @@
                 ],
                 fn: (x, param) => param.a * (x - param.p) * (x - param.q) * (x - param.r),
                 deriv: (x, param) => {
+                    // product rule applied to 3 terms
                     let a = param.a, p = param.p, q = param.q, r = param.r;
-                    // Product rule expansion for derivative
                     return a * ((x-q)*(x-r) + (x-p)*(x-r) + (x-p)*(x-q));
                 },
                 features: (param) => {
@@ -220,8 +346,12 @@
                     };
                 }
             },
+            
+            // --- MODULUS LINEAR ---
             modulus_linear: {
-                id: 'modulus_linear', category: 'Equations & Inequalities', title: 'Modulus Linear',
+                id: 'modulus_linear', 
+                category: 'Equations & Inequalities', 
+                title: 'Modulus Linear',
                 latex: 'y = |ax + b|',
                 params: [
                     { id: 'a', label: 'a', min: -5, max: 5, step: 0.1, default: 2 },
@@ -230,7 +360,7 @@
                 fn: (x, p) => Math.abs(p.a * x + p.b),
                 deriv: (x, p) => {
                     let val = p.a * x + p.b;
-                    if (val === 0) return NaN; // Undefined at vertex
+                    if (val === 0) return NaN; // undefined at the point of the V
                     return val > 0 ? p.a : -p.a;
                 },
                 features: (p) => {
@@ -246,8 +376,12 @@
                     return { points: pts };
                 }
             },
+            
+            // --- MODULUS QUADRATIC ---
             modulus_quad: {
-                id: 'modulus_quad', category: 'Equations & Inequalities', title: 'Modulus Quadratic',
+                id: 'modulus_quad', 
+                category: 'Equations & Inequalities', 
+                title: 'Modulus Quadratic',
                 latex: 'y = |ax^2 + bx + c|',
                 params: [
                     { id: 'a', label: 'a', min: -3, max: 3, step: 0.1, default: 1 },
@@ -258,7 +392,7 @@
                 deriv: (x, p) => {
                     let inner = p.a * x*x + p.b * x + p.c;
                     let d_inner = 2 * p.a * x + p.b;
-                    if (inner === 0) return NaN;
+                    if (inner === 0) return NaN; // undefined at cusps
                     return inner > 0 ? d_inner : -d_inner;
                 },
                 features: (p) => {
@@ -277,8 +411,12 @@
                     return { points: pts };
                 }
             },
+            
+            // --- EXPONENTIAL GRAPH ---
             exponential: {
-                id: 'exponential', category: 'Log & Exp Functions', title: 'Exponential Graph',
+                id: 'exponential', 
+                category: 'Log & Exp Functions', 
+                title: 'Exponential Graph',
                 latex: 'y = ke^{nx} + a',
                 params: [
                     { id: 'k', label: 'k (Scale)', min: -5, max: 5, step: 0.5, default: 2 },
@@ -296,12 +434,16 @@
                 plotFeatures: (p) => {
                     return {
                         points: [{ x: 0, y: p.k + p.a, label: 'y-int' }],
-                        asymptotesY: [p.a] // Horizontal asymptote
+                        asymptotesY: [p.a] // Draw dotted line at y=a
                     };
                 }
             },
+            
+            // --- LOGARITHMIC GRAPH ---
             logarithmic: {
-                id: 'logarithmic', category: 'Log & Exp Functions', title: 'Logarithmic Graph',
+                id: 'logarithmic', 
+                category: 'Log & Exp Functions', 
+                title: 'Logarithmic Graph',
                 latex: 'y = k \\ln(ax + b)',
                 params: [
                     { id: 'k', label: 'k (Scale)', min: -5, max: 5, step: 0.5, default: 2 },
@@ -310,7 +452,7 @@
                 ],
                 fn: (x, p) => {
                     let arg = p.a * x + p.b;
-                    return arg > 0 ? p.k * Math.log(arg) : NaN;
+                    return arg > 0 ? p.k * Math.log(arg) : NaN; // log of neg is NaN
                 },
                 deriv: (x, p) => {
                     let arg = p.a * x + p.b;
@@ -325,15 +467,18 @@
                 },
                 plotFeatures: (p) => {
                     let features = { points: [], asymptotesX: [] };
-                    if (p.a !== 0) features.asymptotesX.push(-p.b / p.a);
+                    if (p.a !== 0) features.asymptotesX.push(-p.b / p.a); // asymptote at x = -b/a
                     if (p.b > 0) features.points.push({ x: 0, y: p.k * Math.log(p.b), label: 'y-int' });
-                    // root: k ln(ax+b) = 0 => ax+b = 1 => x = (1-b)/a
                     if (p.a !== 0) features.points.push({ x: (1-p.b)/p.a, y: 0, label: 'root' });
                     return features;
                 }
             },
+            
+            // --- SINE GRAPH ---
             trig_sin: {
-                id: 'trig_sin', category: 'Trigonometry', title: 'Sine Function',
+                id: 'trig_sin', 
+                category: 'Trigonometry', 
+                title: 'Sine Function',
                 latex: 'y = a \\sin(bx) + c',
                 params: [
                     { id: 'a', label: 'a (Amplitude)', min: -5, max: 5, step: 0.5, default: 2 },
@@ -355,8 +500,12 @@
                     return { points: [{ x: 0, y: p.c, label: 'y-int' }] };
                 }
             },
+            
+            // --- COSINE GRAPH ---
             trig_cos: {
-                id: 'trig_cos', category: 'Trigonometry', title: 'Cosine Function',
+                id: 'trig_cos', 
+                category: 'Trigonometry', 
+                title: 'Cosine Function',
                 latex: 'y = a \\cos(bx) + c',
                 params: [
                     { id: 'a', label: 'a (Amplitude)', min: -5, max: 5, step: 0.5, default: 2 },
@@ -378,19 +527,19 @@
                     return { points: [{ x: 0, y: p.a + p.c, label: 'y-int' }] };
                 }
             },
+            
+            // --- TANGENT GRAPH ---
             trig_tan: {
-                id: 'trig_tan', category: 'Trigonometry', title: 'Tangent Function',
+                id: 'trig_tan', 
+                category: 'Trigonometry', 
+                title: 'Tangent Function',
                 latex: 'y = a \\tan(bx) + c',
                 params: [
                     { id: 'a', label: 'a', min: -3, max: 3, step: 0.5, default: 1 },
                     { id: 'b', label: 'b', min: 0.5, max: 4, step: 0.5, default: 1 },
                     { id: 'c', label: 'c', min: -3, max: 3, step: 0.5, default: 0 }
                 ],
-                fn: (x, p) => {
-                    // Prevent massive lines across asymptotes by clamping or returning NaN for precision
-                    let val = p.a * Math.tan(p.b * x) + p.c;
-                    return val;
-                },
+                fn: (x, p) => p.a * Math.tan(p.b * x) + p.c,
                 deriv: (x, p) => p.a * p.b / (Math.pow(Math.cos(p.b * x), 2)),
                 features: (p) => {
                     let period = p.b !== 0 ? (Math.PI / Math.abs(p.b)).toFixed(2) : 'N/A';
@@ -401,7 +550,7 @@
                 },
                 plotFeatures: (p) => {
                     let asymptotes = [];
-                    // Calculate visible asymptotes (approx range -20 to 20)
+                    // Generate a bunch of asymptotes to draw
                     if (p.b !== 0) {
                         for(let n = -10; n <= 10; n++) {
                             asymptotes.push((Math.PI/2 + n*Math.PI) / p.b);
@@ -410,19 +559,23 @@
                     return { points: [{ x: 0, y: p.c, label: 'y-int' }], asymptotesX: asymptotes };
                 }
             },
+            
+            // --- CIRCLE (Implicit) ---
             circle: {
-                id: 'circle', category: 'Geometry', title: 'Equation of a Circle',
+                id: 'circle', 
+                category: 'Geometry', 
+                title: 'Equation of a Circle',
                 latex: '(x - a)^2 + (y - b)^2 = r^2',
                 params: [
                     { id: 'a', label: 'a (Center x)', min: -5, max: 5, step: 0.5, default: 1 },
                     { id: 'b', label: 'b (Center y)', min: -5, max: 5, step: 0.5, default: -2 },
                     { id: 'r', label: 'r (Radius)', min: 1, max: 10, step: 0.5, default: 4 }
                 ],
-                isImplicit: true, // Special flag for canvas drawing
+                isImplicit: true, // Special flag because we can't draw this like a normal y=f(x)
                 features: (p) => {
                     return [
                         { label: 'Center (a,b)', value: `(${p.a.toFixed(2)}, ${p.b.toFixed(2)})` },
-                        { label: 'Radius (r)', value: p.r.toFixed(2) },
+                        { label: 'Radius (r)', value: Math.abs(p.r).toFixed(2) },
                         { label: 'Implicit Diff ($dy/dx$)', value: `-(x-${p.a}) / (y-${p.b})` }
                     ];
                 },
@@ -430,17 +583,20 @@
                     return { points: [{ x: p.a, y: p.b, label: 'Center' }] };
                 }
             },
+            
+            // --- KINEMATICS ---
             kinematics: {
-                id: 'kinematics', category: 'Calculus', title: 'Kinematics: s-t, v-t, a-t',
-                latex: 's = t^3 + bt^2 + ct', // Simplified for visualization
+                id: 'kinematics', 
+                category: 'Calculus', 
+                title: 'Kinematics: s-t, v-t, a-t',
+                latex: 's = t^3 + bt^2 + ct',
                 params: [
                     { id: 'b', label: 'b', min: -10, max: 10, step: 0.5, default: -6 },
                     { id: 'c', label: 'c', min: -10, max: 20, step: 0.5, default: 9 }
                 ],
-                // For kinematics, we treat x as time (t), only plotting t >= 0 ideally, but will plot all for math
-                fn: (t, p) => t*t*t + p.b*t*t + p.c*t, // s(t)
-                deriv: (t, p) => 3*t*t + 2*p.b*t + p.c, // v(t) = ds/dt
-                deriv2: (t, p) => 6*t + 2*p.b, // a(t) = dv/dt
+                fn: (t, p) => t*t*t + p.b*t*t + p.c*t, // displacement
+                deriv: (t, p) => 3*t*t + 2*p.b*t + p.c, // velocity
+                deriv2: (t, p) => 6*t + 2*p.b, // acceleration
                 features: (p) => {
                     return [
                         { label: 'Displacement (s)', value: `s = t³ + ${p.b}t² + ${p.c}t` },
@@ -455,75 +611,160 @@
             }
         };
 
-        // --- GLOBAL STATE ---
-        let currentGraphId = 'quadratic';
-        let currentParams = {};
+        // ==========================================
+        // GLOBAL STATE VARIABLES
+        // ==========================================
+        let currentGraphId = 'quadratic'; // Start with quadratic by default
+        let currentParams = {};           // Holds the current slider values
         
-        // Canvas setup
+        // Grab the canvas context stuff
         const canvas = document.getElementById('graphCanvas');
         const ctx = canvas.getContext('2d');
         
-        // Viewport settings
-        let scale = 40; // Pixels per math unit
-        let offsetX = 0; // Canvas center offset X
-        let offsetY = 0; // Canvas center offset Y
+        // Camera / Viewport state
+        let scale = 40;  // How "zoomed in" we are
+        let offsetX = 0; // Camera X position
+        let offsetY = 0; // Camera Y position
         
-        // CSS dimensions for proper Retina/mobile scaling
+        // Track the actual pixel dimensions of the canvas
         let cssWidth = 0;
         let cssHeight = 0;
         
+        // Mouse/Touch state for panning
         let isDragging = false;
         let lastMouse = { x: 0, y: 0 };
-        let mousePos = null; // For hover interaction
+        let mousePos = null;
 
-        // Initialize UI
+
+        // ==========================================
+        // INITIALIZATION LOGIC
+        // Called when the window finishes loading
+        // ==========================================
         function initApp() {
-            // Group graphs by category
+            
+            // 1. Group the graphs into categories for the sidebar
             const categories = {};
             Object.values(SYLLABUS_GRAPHS).forEach(g => {
-                if(!categories[g.category]) categories[g.category] = [];
+                // Create array if category doesn't exist yet
+                if(!categories[g.category]) {
+                    categories[g.category] = [];
+                }
                 categories[g.category].push(g);
             });
 
+            // 2. Build the sidebar navigation DOM elements
             const navContainer = document.getElementById('nav-container');
-            
             for (const [catName, graphs] of Object.entries(categories)) {
+                
+                // Create a div wrapper for the category
                 let catDiv = document.createElement('div');
                 catDiv.className = 'px-4 py-2 mt-2';
                 catDiv.innerHTML = `<h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">${catName}</h3>`;
                 
+                // Loop through graphs in this category and make buttons
                 graphs.forEach(g => {
                     let btn = document.createElement('button');
+                    
+                    // Style it blue if it's the active one
                     btn.className = `w-full text-left px-3 py-2 text-sm rounded-lg transition-colors mb-1 nav-btn ${g.id === currentGraphId ? 'bg-blue-600 text-white shadow-md font-medium' : 'text-slate-300 hover:bg-slate-800'}`;
                     btn.innerText = g.title;
-                    btn.onclick = () => selectGraph(g.id);
                     btn.dataset.id = g.id;
+                    
+                    // Bind click event
+                    btn.onclick = () => selectGraph(g.id);
+                    
                     catDiv.appendChild(btn);
                 });
                 navContainer.appendChild(catDiv);
             }
 
-            // Mobile menu toggle
+            // Hook up the mobile hamburger menu toggle
             document.getElementById('mobile-menu-btn').addEventListener('click', () => {
                 navContainer.classList.toggle('hidden');
             });
 
-            // Window resize handler
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
-            
-            // Interaction listeners
+            // --- Set up the zoom buttons ---
+            // Using a custom tap handler here instead of just 'click'.
+            // Why? Because on some mobile browsers, tapping fires pointerup AND click.
+            // If we don't deduplicate it, it zooms twice super fast.
+            function bindTap(el, handler) {
+                let lastFire = 0;
+                const run = (e) => {
+                    e.preventDefault();
+                    const now = Date.now();
+                    // Debounce: if events are less than 250ms apart, ignore it
+                    if (now - lastFire < 250) return; 
+                    lastFire = now;
+                    handler();
+                };
+                el.addEventListener('pointerup', run);
+                el.addEventListener('click', run);
+            }
+
+            // Grab buttons
+            const btnZoomIn = document.getElementById('btn-zoom-in');
+            const btnZoomOut = document.getElementById('btn-zoom-out');
+            const btnReset = document.getElementById('btn-reset');
+
+            // Wire up zoom functions (zoom in/out toward center of screen)
+            bindTap(btnZoomIn, () => { zoomAtPoint(cssWidth / 2, cssHeight / 2, scale * 1.2); draw(); });
+            bindTap(btnZoomOut, () => { zoomAtPoint(cssWidth / 2, cssHeight / 2, scale / 1.2); draw(); });
+            bindTap(btnReset, () => { resetView(); draw(); });
+
+            // --- Handle Canvas Resizing ---
+            // Wrapping this in try-catch because ResizeObserver can be flaky on old browsers
+            // and we don't want the whole app to crash just because the screen rotated
+            try {
+                let resizeScheduled = false;
+                
+                function scheduleResize() {
+                    // Prevent doing this 100 times a second if user goes crazy resizing
+                    if (resizeScheduled) return;
+                    resizeScheduled = true;
+                    requestAnimationFrame(() => {
+                        resizeScheduled = false;
+                        resizeCanvas();
+                    });
+                }
+                
+                // Do the initial resize right now
+                resizeCanvas(); 
+
+                // Listen for parent container changes if supported
+                if (window.ResizeObserver) {
+                    new ResizeObserver(scheduleResize).observe(canvas.parentElement);
+                } else {
+                    // Fallback to standard window resize event
+                    window.addEventListener('resize', scheduleResize);
+                }
+                
+                // Hack: Sometimes when rotating a phone, the event fires before the 
+                // layout actually finishes updating. So we schedule a few delayed checks just in case.
+                window.addEventListener('orientationchange', scheduleResize);
+                setTimeout(scheduleResize, 150);
+                setTimeout(scheduleResize, 600);
+                
+            } catch (err) {
+                console.error('Canvas resize setup failed. It might look squished:', err);
+            }
+
+            // Bind mouse/touch events
             setupCanvasInteractions();
-            
-            // Load initial graph
+
+            // Load the default graph
             selectGraph(currentGraphId);
         }
 
+
+        // ==========================================
+        // GRAPH SWITCHING LOGIC
+        // Called when user clicks a button in sidebar
+        // ==========================================
         function selectGraph(id) {
             currentGraphId = id;
             const graph = SYLLABUS_GRAPHS[id];
             
-            // Update sidebar UI
+            // Update button styles in sidebar
             document.querySelectorAll('.nav-btn').forEach(b => {
                 if(b.dataset.id === id) {
                     b.className = 'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors mb-1 nav-btn bg-blue-600 text-white shadow-md font-medium';
@@ -532,64 +773,91 @@
                 }
             });
 
-            // Auto-close menu on mobile
+            // Auto-hide sidebar on mobile after selecting
             if (window.innerWidth < 1024) {
                 document.getElementById('nav-container').classList.add('hidden');
             }
-
-            // Update Header
+            
+            // Set header title
             document.getElementById('graph-title').innerText = graph.title;
             
-            // Initialize parameters
+            // Reset params to defaults for this specific graph
             currentParams = {};
             graph.params.forEach(p => currentParams[p.id] = p.default);
             
+            // Rebuild the right panel and redraw
             buildControls();
             updateMathAndFeatures();
-            resetView(); // Center view for new graph
+            resetView(); 
             draw();
         }
 
-        
+        // ==========================================
+        // DOM BUILDER: SLIDERS & INPUTS
+        // Generates the control panel dynamically
+        // ==========================================
         function buildControls() {
             const container = document.getElementById('controls-container');
-            container.innerHTML = '';
+            container.innerHTML = ''; // wipe old controls
             
             const graph = SYLLABUS_GRAPHS[currentGraphId];
             
+            // Loop through each parameter (a, b, c, etc)
             graph.params.forEach(p => {
+                // Wrapper div for this param
                 let wrapper = document.createElement('div');
-                wrapper.className = 'mb-3';
+                wrapper.className = 'mb-3 bg-white p-3 rounded-xl border border-slate-100 shadow-sm transition hover:shadow-md';
                 
+                // Header row for label and text input
                 let header = document.createElement('div');
-                header.className = 'flex justify-between items-center mb-1 text-sm font-medium text-slate-700';
+                header.className = 'flex justify-between items-center mb-2 text-sm font-semibold text-slate-700';
                 
                 let label = document.createElement('label');
                 label.innerText = p.label;
                 
-                let valDisplay = document.createElement('span');
-                valDisplay.className = 'bg-slate-100 px-2 py-1 rounded text-xs text-blue-600 font-mono';
-                valDisplay.innerText = currentParams[p.id].toFixed(2);
+                // Number input field (lets users type weird numbers outside the slider range)
+                let valInput = document.createElement('input');
+                valInput.type = 'number';
+                valInput.step = p.step || 'any';
+                valInput.value = currentParams[p.id];
+                valInput.className = 'w-20 px-2 py-1 bg-slate-50 border border-slate-300 rounded text-sm font-mono text-blue-700 font-bold focus:ring-2 focus:ring-blue-200 outline-none transition-all text-center';
                 
                 header.appendChild(label);
-                header.appendChild(valDisplay);
+                header.appendChild(valInput);
                 
+                // Range slider
                 let slider = document.createElement('input');
                 slider.type = 'range';
                 slider.min = p.min;
                 slider.max = p.max;
                 slider.step = p.step;
-                slider.value = p.default;
-                // Touch action manipulation prevents scrolling while sliding
+                slider.value = currentParams[p.id];
                 slider.className = 'w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600';
-                slider.style.touchAction = 'none'; 
+                slider.style.touchAction = 'none'; // so sliding doesn't scroll the page
                 
+                // Event: User drags the slider
                 slider.oninput = (e) => {
                     let val = parseFloat(e.target.value);
                     currentParams[p.id] = val;
-                    valDisplay.innerText = val.toFixed(2);
+                    valInput.value = val; // update text box to match
                     updateMathAndFeatures();
                     draw();
+                };
+                
+                // Event: User types a number directly
+                valInput.oninput = (e) => {
+                    let val = parseFloat(e.target.value);
+                    if (!isNaN(val)) {
+                        currentParams[p.id] = val;
+                        
+                        // Trick: If they type a number bigger than the slider max, stretch the slider max!
+                        if (val < parseFloat(slider.min)) slider.min = val;
+                        if (val > parseFloat(slider.max)) slider.max = val;
+                        
+                        slider.value = val;
+                        updateMathAndFeatures();
+                        draw();
+                    }
                 };
                 
                 wrapper.appendChild(header);
@@ -598,20 +866,24 @@
             });
         }
 
+
+        // ==========================================
+        // TEXT UPDATER: MATHJAX & FEATURES
+        // ==========================================
         function updateMathAndFeatures() {
             const graph = SYLLABUS_GRAPHS[currentGraphId];
             
-            // Update Equation (Rendered by MathJax)
+            // 1. Update the math equation at the top
             let latex = graph.latex;
             const formulaDiv = document.getElementById('graph-formula');
             formulaDiv.innerHTML = `\\( ${latex} \\)`;
             
-            // Typeset MathJax dynamically (Version 3)
+            // Tell MathJax to re-render it (if MathJax is loaded)
             if(window.MathJax && MathJax.typesetPromise) {
-                MathJax.typesetPromise([formulaDiv]).catch((err) => console.log(err.message));
+                MathJax.typesetPromise([formulaDiv]).catch((err) => console.log('MathJax error:', err.message));
             }
             
-            // Update Features Panel
+            // 2. Update the features panel (roots, asymptotes, etc)
             const featuresDiv = document.getElementById('features-container');
             featuresDiv.innerHTML = '';
             
@@ -624,127 +896,184 @@
             });
         }
 
+
+        // ==========================================
+        // CANVAS RESIZING LOGIC
+        // ==========================================
         function resizeCanvas() {
+            // Get actual dimensions of the parent div
             const rect = canvas.parentElement.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            
-            cssWidth = rect.width;
-            cssHeight = rect.height;
-            
-            // Set actual canvas size matching display size * devicePixelRatio to avoid blur
-            canvas.width = cssWidth * dpr;
-            canvas.height = cssHeight * dpr;
-            
-            // Force CSS size
+            const dpr = window.devicePixelRatio || 1; // handle retina displays
+
+            const newWidth = Math.max(1, Math.floor(rect.width));
+            const newHeight = Math.max(1, Math.floor(rect.height));
+
+            // Check if we already had a size. If so, we want to remember what was in the center
+            // of the screen so it doesn't jump away when resizing.
+            const hadPreviousSize = cssWidth > 0 && cssHeight > 0;
+            const mathCenterX = hadPreviousSize ? toMathX(cssWidth / 2) : 0;
+            const mathCenterY = hadPreviousSize ? toMathY(cssHeight / 2) : 0;
+
+            // Update vars
+            cssWidth = newWidth;
+            cssHeight = newHeight;
+
+            // Set actual canvas resolution (multiply by pixel ratio for crispness)
+            canvas.width = Math.round(cssWidth * dpr);
+            canvas.height = Math.round(cssHeight * dpr);
+            // Set CSS size
             canvas.style.width = `${cssWidth}px`;
             canvas.style.height = `${cssHeight}px`;
             
-            // Scale context to abstract away the DPR mapping
-            ctx.scale(dpr, dpr);
-            
-            if(!offsetX && !offsetY) resetView(); // Init if first time
+            // Reset transform scaling so it doesn't get messed up if resize fires multiple times
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (!hadPreviousSize) {
+                // First time loading, just center everything
+                resetView();
+            } else {
+                // Readjust offsets so the old center stays in the middle
+                offsetX = cssWidth / 2 - mathCenterX * scale;
+                offsetY = cssHeight / 2 + mathCenterY * scale;
+            }
             draw();
         }
 
+        // Quick function to snap back to origin
         function resetView() {
             offsetX = cssWidth / 2;
             offsetY = cssHeight / 2;
-            scale = 40; // Default zoom
+            scale = 40; 
         }
 
-        // Coordinate transforms using logical CSS dimensions
+        // ==========================================
+        // MATH <--> PIXEL CONVERSIONS
+        // Helpers to figure out where to draw things
+        // ==========================================
         const toScreenX = (x) => offsetX + x * scale;
         const toScreenY = (y) => offsetY - y * scale;
         const toMathX = (px) => (px - offsetX) / scale;
         const toMathY = (py) => -(py - offsetY) / scale;
 
+        // Set limits so you can't zoom in/out to infinity and crash the browser loop
+        const MIN_SCALE = 2;
+        const MAX_SCALE = 8000;
+        const clampScale = (s) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+
+        // Core zoom logic
+        // Anchors the zoom around a specific pixel (like where the mouse is)
+        function zoomAtPoint(screenX, screenY, newScale) {
+            newScale = clampScale(newScale);
+            // sanity check
+            if (!isFinite(newScale) || newScale <= 0) return;
+            
+            // Where are we in math-space before zooming?
+            const mathX = toMathX(screenX);
+            const mathY = toMathY(screenY);
+            
+            scale = newScale;
+            
+            // Shift offsets so that math point stays under the exact same pixel
+            offsetX = screenX - mathX * scale;
+            offsetY = screenY + mathY * scale;
+        }
+
+        // ==========================================
+        // MAIN DRAW LOOP
+        // Renders everything layer by layer
+        // ==========================================
         function draw() {
-            // Clear using logical dimensions
+            // 1. Wipe the slate clean
             ctx.clearRect(0, 0, cssWidth, cssHeight);
+            
+            // 2. Draw background grid
             drawGrid();
+            
+            // 3. Draw X and Y axes with numbers
             drawAxes();
             
             const graph = SYLLABUS_GRAPHS[currentGraphId];
-            
-            // Draw Asymptotes if any
             let plotFeat = graph.plotFeatures ? graph.plotFeatures(currentParams) : {};
-            if(plotFeat.asymptotesX) {
-                plotFeat.asymptotesX.forEach(ax => drawAsymptote(ax, null));
-            }
-            if(plotFeat.asymptotesY) {
-                plotFeat.asymptotesY.forEach(ay => drawAsymptote(null, ay));
-            }
+            
+            // 4. Draw asymptotes if graph has them (dotted red lines)
+            if(plotFeat.asymptotesX) plotFeat.asymptotesX.forEach(ax => drawAsymptote(ax, null));
+            if(plotFeat.asymptotesY) plotFeat.asymptotesY.forEach(ay => drawAsymptote(null, ay));
 
-            // Draw the main function/curve
+            // 5. Draw the actual function curve
+            // Circle is a special case (equation isn't y=f(x))
             if(graph.isImplicit && graph.id === 'circle') {
                 drawCircle(currentParams);
             } else {
                 drawFunction(graph);
             }
             
-            // Draw Feature Points (Roots, y-int, turning points)
+            // 6. Draw key points (intercepts, roots)
             if(plotFeat.points) {
                 plotFeat.points.forEach(pt => drawPoint(pt.x, pt.y, pt.label));
             }
-
-            // Draw interactive hover elements (tangent, coordinates)
+            
+            // 7. Draw interactive stuff (tangent line, dot) if user is hovering
             if(mousePos && !isDragging) {
                 drawInteractiveElements(graph);
             }
         }
 
         function drawGrid() {
-            ctx.strokeStyle = '#e2e8f0'; // slate-200
+            ctx.strokeStyle = '#e2e8f0'; 
             ctx.lineWidth = 1;
             
-            // Determine step size based on scale to prevent too many lines
+            // Figure out grid spacing based on zoom level
+            // We don't want a million lines if zoomed out, or none if zoomed in
             let step = 1;
             if (scale < 15) step = 5;
             if (scale < 5) step = 10;
             if (scale > 100) step = 0.5;
 
+            // calculate edges of screen in math space
             const startX = Math.floor(toMathX(0) / step) * step;
             const endX = Math.ceil(toMathX(cssWidth) / step) * step;
             const startY = Math.floor(toMathY(cssHeight) / step) * step;
             const endY = Math.ceil(toMathY(0) / step) * step;
 
             ctx.beginPath();
-            // Vertical lines
+            
+            // Draw verticals
             for (let x = startX; x <= endX; x += step) {
                 let px = toScreenX(x);
-                ctx.moveTo(px, 0);
+                ctx.moveTo(px, 0); 
                 ctx.lineTo(px, cssHeight);
             }
-            // Horizontal lines
+            // Draw horizontals
             for (let y = startY; y <= endY; y += step) {
                 let py = toScreenY(y);
-                ctx.moveTo(0, py);
+                ctx.moveTo(0, py); 
                 ctx.lineTo(cssWidth, py);
             }
+            
             ctx.stroke();
         }
 
         function drawAxes() {
-            ctx.strokeStyle = '#64748b'; // slate-500
+            ctx.strokeStyle = '#64748b'; 
             ctx.lineWidth = 2;
             ctx.beginPath();
             
-            // X-axis
+            // Draw X Axis line
             let y0 = toScreenY(0);
-            if (y0 > 0 && y0 < cssHeight) {
-                ctx.moveTo(0, y0);
-                ctx.lineTo(cssWidth, y0);
+            if (y0 > 0 && y0 < cssHeight) { 
+                ctx.moveTo(0, y0); 
+                ctx.lineTo(cssWidth, y0); 
             }
             
-            // Y-axis
+            // Draw Y Axis line
             let x0 = toScreenX(0);
-            if (x0 > 0 && x0 < cssWidth) {
-                ctx.moveTo(x0, 0);
-                ctx.lineTo(x0, cssHeight);
+            if (x0 > 0 && x0 < cssWidth) { 
+                ctx.moveTo(x0, 0); 
+                ctx.lineTo(x0, cssHeight); 
             }
             ctx.stroke();
 
-            // Axis labels/ticks
+            // Set up text for numbers
             ctx.fillStyle = '#64748b';
             ctx.font = '10px Inter';
             ctx.textAlign = 'center';
@@ -754,52 +1083,58 @@
             const startX = Math.floor(toMathX(0) / step) * step;
             const endX = Math.ceil(toMathX(cssWidth) / step) * step;
             
+            // Loop through X numbers
             for (let x = startX; x <= endX; x += step) {
-                if (x === 0) continue;
+                if (x === 0) continue; // skip origin
                 let px = toScreenX(x);
                 if(y0 > 0 && y0 < cssHeight) {
                     ctx.fillText(x, px, y0 + 5);
-                    ctx.fillRect(px - 1, y0 - 3, 2, 6);
+                    ctx.fillRect(px - 1, y0 - 3, 2, 6); // little tick mark
                 }
             }
             
+            // Switch formatting for Y numbers
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
             const startY = Math.floor(toMathY(cssHeight) / step) * step;
             const endY = Math.ceil(toMathY(0) / step) * step;
             
+            // Loop through Y numbers
             for (let y = startY; y <= endY; y += step) {
-                if (y === 0) continue;
+                if (y === 0) continue; // skip origin
                 let py = toScreenY(y);
                 if(x0 > 0 && x0 < cssWidth) {
                     ctx.fillText(y, x0 - 5, py);
-                    ctx.fillRect(x0 - 3, py - 1, 6, 2);
+                    ctx.fillRect(x0 - 3, py - 1, 6, 2); // little tick mark
                 }
             }
         }
 
         function drawAsymptote(x, y) {
-            ctx.strokeStyle = '#f43f5e'; // rose-500
+            ctx.strokeStyle = '#f43f5e'; // red
             ctx.lineWidth = 1.5;
-            ctx.setLineDash([5, 5]); // Dashed line
+            ctx.setLineDash([5, 5]); // make it dotted
             ctx.beginPath();
             
-            if (x !== null) { // Vertical
-                let px = toScreenX(x);
-                ctx.moveTo(px, 0);
-                ctx.lineTo(px, cssHeight);
-            } else if (y !== null) { // Horizontal
-                let py = toScreenY(y);
-                ctx.moveTo(0, py);
-                ctx.lineTo(cssWidth, py);
+            // Vertical asymptote
+            if (x !== null) { 
+                let px = toScreenX(x); 
+                ctx.moveTo(px, 0); 
+                ctx.lineTo(px, cssHeight); 
+            } 
+            // Horizontal asymptote
+            else if (y !== null) { 
+                let py = toScreenY(y); 
+                ctx.moveTo(0, py); 
+                ctx.lineTo(cssWidth, py); 
             }
+            
             ctx.stroke();
-            ctx.setLineDash([]); // Reset
+            ctx.setLineDash([]); // reset dash so it doesn't mess up next draws
         }
 
-        
         function drawFunction(graph) {
-            ctx.strokeStyle = '#2563eb'; // blue-600
+            ctx.strokeStyle = '#2563eb'; // blue line
             ctx.lineWidth = 2.5;
             ctx.lineJoin = 'round';
             ctx.beginPath();
@@ -807,11 +1142,12 @@
             let isDrawing = false;
             let lastPy = null;
 
-            // Plot pixel by pixel across the canvas width for smoothness
+            // Loop pixel by pixel across screen width
             for (let px = 0; px <= cssWidth; px++) {
                 let mathX = toMathX(px);
                 let mathY = graph.fn(mathX, currentParams);
                 
+                // If it hits an asymptote or undefined (like log of negative)
                 if (isNaN(mathY) || !isFinite(mathY)) {
                     isDrawing = false;
                     continue;
@@ -819,26 +1155,30 @@
                 
                 let py = toScreenY(mathY);
                 
-                // Prevent drawing lines across vertical asymptotes (like tan(x))
+                // Hack: If line jumps massive distance (like vertical asymptote on tan graph)
+                // break the line so it doesn't draw a weird connector line across screen
                 if (lastPy !== null && Math.abs(py - lastPy) > cssHeight / 2) {
                     isDrawing = false;
                 }
 
-                if (!isDrawing) {
-                    ctx.moveTo(px, py);
-                    isDrawing = true;
-                } else {
-                    ctx.lineTo(px, py);
+                // Actually draw it
+                if (!isDrawing) { 
+                    ctx.moveTo(px, py); 
+                    isDrawing = true; 
+                } else { 
+                    ctx.lineTo(px, py); 
                 }
+                
                 lastPy = py;
             }
             ctx.stroke();
         }
 
         function drawCircle(p) {
+            // Need to calculate radius in pixels for canvas API
             let cx = toScreenX(p.a);
             let cy = toScreenY(p.b);
-            let radiusPx = p.r * scale;
+            let radiusPx = Math.abs(p.r) * scale; // absolute in case user sets negative radius lol
             
             ctx.strokeStyle = '#2563eb';
             ctx.lineWidth = 2.5;
@@ -851,17 +1191,19 @@
             let px = toScreenX(x);
             let py = toScreenY(y);
             
-            // Draw point
-            ctx.fillStyle = '#ef4444'; // red-500
-            ctx.beginPath();
-            ctx.arc(px, py, 4, 0, 2 * Math.PI);
+            // Draw red dot
+            ctx.fillStyle = '#ef4444'; 
+            ctx.beginPath(); 
+            ctx.arc(px, py, 4, 0, 2 * Math.PI); 
             ctx.fill();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 1;
+            
+            // White border on dot
+            ctx.strokeStyle = '#ffffff'; 
+            ctx.lineWidth = 1; 
             ctx.stroke();
             
-            // Draw label
-            ctx.fillStyle = '#334155'; // slate-700
+            // Draw label text next to it
+            ctx.fillStyle = '#334155'; 
             ctx.font = '11px Inter font-semibold';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'bottom';
@@ -871,105 +1213,104 @@
         function drawInteractiveElements(graph) {
             const mx = mousePos.x;
             const mathX = toMathX(mx);
-            
             const tooltip = document.getElementById('tooltip');
             
+            // Special hover logic for implicit circle graph
             if (graph.isImplicit && graph.id === 'circle') {
-                // Special handling for circle hover
-                // Check if mouse is on the circle boundary (approx)
                 let mathY = toMathY(mousePos.y);
+                
+                // Pyth theorem to see how far mouse is from center
                 let dx = mathX - currentParams.a;
                 let dy = mathY - currentParams.b;
                 let dist = Math.sqrt(dx*dx + dy*dy);
                 
-                if (Math.abs(dist - currentParams.r) < (10/scale)) {
-                    // Draw point and tangent
-                    let py = toScreenY(mathY);
+                // If hovering close to the border of circle (margin of 10px)
+                if (Math.abs(dist - Math.abs(currentParams.r)) < (10/scale)) {
                     
-                    ctx.fillStyle = '#10b981'; // emerald-500
-                    ctx.beginPath();
-                    ctx.arc(mx, mousePos.y, 5, 0, 2*Math.PI);
+                    // Draw green dot
+                    ctx.fillStyle = '#10b981'; 
+                    ctx.beginPath(); 
+                    ctx.arc(mx, mousePos.y, 5, 0, 2*Math.PI); 
                     ctx.fill();
                     
-                    let dy_dx = -dx / dy; // Implicit derivative
+                    // Calculate implicit derivative dy/dx = -x/y
+                    let dy_dx = -dx / dy; 
                     drawTangentLine(mx, mousePos.y, dy_dx);
-                    
                     updateTooltip(mathX, mathY, dy_dx, mx, mousePos.y);
                 } else {
-                    tooltip.style.opacity = 0;
+                    tooltip.style.opacity = 0; // hide tooltip if not hovering on line
                 }
                 return;
             }
 
-            // Normal functions
+            // Normal logic for y=f(x) functions
             let mathY = graph.fn(mathX, currentParams);
             
             if (!isNaN(mathY) && isFinite(mathY)) {
                 let py = toScreenY(mathY);
                 
-                // Draw vertical tracer line
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)'; // slate-400
-                ctx.lineWidth = 1;
+                // Draw vertical tracer line to the curve
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)'; 
+                ctx.lineWidth = 1; 
                 ctx.setLineDash([4, 4]);
-                ctx.beginPath();
-                ctx.moveTo(mx, 0);
-                ctx.lineTo(mx, cssHeight);
-                ctx.stroke();
-                ctx.setLineDash([]);
+                ctx.beginPath(); 
+                ctx.moveTo(mx, 0); 
+                ctx.lineTo(mx, cssHeight); 
+                ctx.stroke(); 
+                ctx.setLineDash([]); // reset
                 
-                // Draw tracer point
-                ctx.fillStyle = '#10b981'; // emerald-500
-                ctx.beginPath();
-                ctx.arc(mx, py, 5, 0, 2*Math.PI);
+                // Draw green dot on curve
+                ctx.fillStyle = '#10b981'; 
+                ctx.beginPath(); 
+                ctx.arc(mx, py, 5, 0, 2*Math.PI); 
                 ctx.fill();
-                ctx.strokeStyle = '#fff';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#fff'; 
+                ctx.lineWidth = 2; 
                 ctx.stroke();
 
-                // Draw tangent line
+                // Get derivative for tangent line
                 let dy_dx = graph.deriv(mathX, currentParams);
                 if (!isNaN(dy_dx) && isFinite(dy_dx)) {
                     drawTangentLine(mx, py, dy_dx);
                 }
-
-                // Show info tooltip
+                
                 updateTooltip(mathX, mathY, dy_dx, mx, py);
             } else {
-                tooltip.style.opacity = 0;
+                tooltip.style.opacity = 0; // Hide if function undefined here
             }
         }
 
         function drawTangentLine(px, py, gradient) {
-            let m_screen = -gradient;
-            let length = 100; // pixels to extend each way
+            // Screen Y axis goes down, so we flip the gradient
+            let m_screen = -gradient; 
+            let length = 100; // how long the tangent line should be visually
             
-            let x1 = px - length;
-            let y1 = py - m_screen * length;
-            let x2 = px + length;
-            let y2 = py + m_screen * length;
-            
-            ctx.strokeStyle = '#10b981'; // emerald-500
+            ctx.strokeStyle = '#10b981'; // green line
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
+            ctx.moveTo(px - length, py - m_screen * length);
+            ctx.lineTo(px + length, py + m_screen * length);
             ctx.stroke();
         }
 
         function updateTooltip(mathX, mathY, deriv, px, py) {
             const tooltip = document.getElementById('tooltip');
+            
+            // Set coordinate text
             document.getElementById('tt-coords').innerText = `(${mathX.toFixed(2)}, ${mathY.toFixed(2)})`;
             
+            // Set derivative text
             let derivStr = isNaN(deriv) ? 'Undefined' : deriv.toFixed(2);
             document.getElementById('tt-deriv').innerText = `dy/dx: ${derivStr}`;
             
+            // Special override for kinematics graph to show v and a
             if(currentGraphId === 'kinematics') {
                 let v = SYLLABUS_GRAPHS.kinematics.deriv(mathX, currentParams);
                 let a = SYLLABUS_GRAPHS.kinematics.deriv2(mathX, currentParams);
                 document.getElementById('tt-deriv').innerHTML = `v = ${v.toFixed(2)}<br>a = ${a.toFixed(2)}`;
             }
 
-            // Position tooltip to avoid cursor overlap and screen edges
+            // Figure out where to position tooltip so it doesn't run off screen
             let ttX = px + 15;
             let ttY = py + 15;
             
@@ -978,17 +1319,24 @@
             
             tooltip.style.left = ttX + 'px';
             tooltip.style.top = ttY + 'px';
-            tooltip.style.opacity = 1;
+            tooltip.style.opacity = 1; // show it
         }
 
+
+        // ==========================================
+        // EVENT LISTENERS
+        // Handling all the dragging, zooming, touches
+        // ==========================================
         function setupCanvasInteractions() {
-            // Mouse interactions
+            
+            // --- STANDARD MOUSE ---
             canvas.addEventListener('mousedown', (e) => {
                 isDragging = true;
                 lastMouse = { x: e.clientX, y: e.clientY };
-                canvas.style.cursor = 'grabbing';
+                canvas.style.cursor = 'grabbing'; // change cursor
             });
             
+            // listen on window in case they drag outside canvas and let go
             window.addEventListener('mouseup', () => {
                 isDragging = false;
                 canvas.style.cursor = 'crosshair';
@@ -996,171 +1344,162 @@
             
             canvas.addEventListener('mousemove', (e) => {
                 const rect = canvas.getBoundingClientRect();
-                mousePos = { 
-                    x: e.clientX - rect.left, 
-                    y: e.clientY - rect.top 
-                };
+                mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 
+                // If holding click, pan the camera
                 if (isDragging) {
                     const dx = e.clientX - lastMouse.x;
                     const dy = e.clientY - lastMouse.y;
-                    offsetX += dx;
+                    offsetX += dx; 
                     offsetY += dy;
                     lastMouse = { x: e.clientX, y: e.clientY };
                 }
-                
-                draw(); // Redraw handles hover and drag updates
+                draw(); 
             });
 
+            // clear tooltip when leaving canvas
             canvas.addEventListener('mouseleave', () => {
                 mousePos = null;
                 document.getElementById('tooltip').style.opacity = 0;
                 draw();
             });
 
-            // Scroll to zoom
+            // --- MOUSE WHEEL / TRACKPAD ZOOM ---
             canvas.addEventListener('wheel', (e) => {
-                e.preventDefault(); // Stop page scrolling on desktop canvas hover
-                
-                const zoomFactor = 1.1;
+                e.preventDefault(); // stop page scroll
+
                 const rect = canvas.getBoundingClientRect();
                 const mouseX = e.clientX - rect.left;
                 const mouseY = e.clientY - rect.top;
-                
-                // Math coordinate of mouse before zoom
-                const mathX = toMathX(mouseX);
-                const mathY = toMathY(mouseY);
-                
-                if (e.deltaY < 0) {
-                    scale *= zoomFactor;
-                } else {
-                    scale /= zoomFactor;
-                }
-                
-                // Adjust offsets so mouse point stays at same math coordinate
-                offsetX = mouseX - mathX * scale;
-                offsetY = mouseY + mathY * scale;
+
+                // get scroll amount
+                let delta = e.deltaY;
+                // handle weird old firefox stuff
+                if (e.deltaMode === 1) delta *= 16;            
+                else if (e.deltaMode === 2) delta *= cssHeight; 
+
+                // We use an exp curve here because trackpads send tons of tiny events
+                // while standard mouse wheels send huge chunks.
+                // Multiplying by delta directly fixes trackpad hyper-zoom.
+                const factor = Math.exp(-delta * 0.0015);
+                zoomAtPoint(mouseX, mouseY, scale * factor);
                 
                 draw();
             }, { passive: false });
 
-            // Touch support for mobile devices
-            let initialPinchDistance = null;
-            let initialScale = 1;
-            let lastPinchCenter = null;
+            // Fix for Safari trackpads. 
+            // If we don't block these, Safari zooms the whole page instead of the canvas.
+            ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
+                canvas.addEventListener(evt, (e) => e.preventDefault());
+            });
+
+            // Block right click menu on canvas so it doesn't mess up dragging
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+
+            // --- TOUCH SUPPORT (MOBILE) ---
+            let prevPinchDistance = null;
+
+            // helper to find midpoint between two fingers
+            function touchCenter(t0, t1, rect) {
+                return {
+                    x: (t0.clientX + t1.clientX) / 2 - rect.left,
+                    y: (t0.clientY + t1.clientY) / 2 - rect.top
+                };
+            }
 
             canvas.addEventListener('touchstart', (e) => {
-                // Prevent browser scrolling ONLY when interacting directly with canvas
-                e.preventDefault(); 
-                
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+
                 if (e.touches.length === 1) {
+                    // Single finger = pan
                     isDragging = true;
+                    prevPinchDistance = null;
                     lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                    mousePos = { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+                } else if (e.touches.length >= 2) {
+                    // Two fingers = pinch setup
+                    isDragging = false;
                     
-                    const rect = canvas.getBoundingClientRect();
-                    mousePos = { 
-                        x: e.touches[0].clientX - rect.left, 
-                        y: e.touches[0].clientY - rect.top 
-                    };
-                } else if (e.touches.length === 2) {
-                    isDragging = false; // Stop drag if pinching
-                    initialPinchDistance = Math.hypot(
+                    // Calc distance between fingers.
+                    // Important: Math.max(1...) prevents div by 0 later if they tap same pixel
+                    prevPinchDistance = Math.max(1, Math.hypot(
                         e.touches[0].clientX - e.touches[1].clientX,
                         e.touches[0].clientY - e.touches[1].clientY
-                    );
-                    initialScale = scale;
-                    
-                    // Calculate center of the pinch for zoom centering
-                    const rect = canvas.getBoundingClientRect();
-                    lastPinchCenter = {
-                        x: ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left,
-                        y: ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top
-                    };
+                    ));
                 }
             }, { passive: false });
 
             canvas.addEventListener('touchmove', (e) => {
-                e.preventDefault(); // Prevents iOS bounce/scroll when dragging inside canvas
+                e.preventDefault();
                 const rect = canvas.getBoundingClientRect();
-                
+
                 if (isDragging && e.touches.length === 1) {
+                    // Handle panning
                     const dx = e.touches[0].clientX - lastMouse.x;
                     const dy = e.touches[0].clientY - lastMouse.y;
-                    offsetX += dx;
+                    offsetX += dx; 
                     offsetY += dy;
-                    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                     
-                    mousePos = { 
-                        x: e.touches[0].clientX - rect.left, 
-                        y: e.touches[0].clientY - rect.top 
-                    };
-                } else if (e.touches.length === 2 && initialPinchDistance) {
-                    const currentDistance = Math.hypot(
+                    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                    mousePos = { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+                    draw();
+                } 
+                else if (e.touches.length >= 2 && prevPinchDistance) {
+                    // Handle pinching
+                    const currentDistance = Math.max(1, Math.hypot(
                         e.touches[0].clientX - e.touches[1].clientX,
                         e.touches[0].clientY - e.touches[1].clientY
-                    );
+                    ));
+                    const center = touchCenter(e.touches[0], e.touches[1], rect);
+
+                    // zoom based on ratio of how much fingers spread
+                    zoomAtPoint(center.x, center.y, scale * (currentDistance / prevPinchDistance));
                     
-                    const currentPinchCenter = {
-                        x: ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left,
-                        y: ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top
-                    };
-
-                    // Pan while pinching
-                    if (lastPinchCenter) {
-                        offsetX += currentPinchCenter.x - lastPinchCenter.x;
-                        offsetY += currentPinchCenter.y - lastPinchCenter.y;
-                    }
-
-                    // Zooming with focal point
-                    const newScale = initialScale * (currentDistance / initialPinchDistance);
-                    
-                    // Math coordinate of pinch center before zoom
-                    const mathX = toMathX(currentPinchCenter.x);
-                    const mathY = toMathY(currentPinchCenter.y);
-                    
-                    scale = newScale;
-
-                    // Adjust offset to zoom relative to the pinch center
-                    offsetX = currentPinchCenter.x - mathX * scale;
-                    offsetY = currentPinchCenter.y + mathY * scale;
-
-                    lastPinchCenter = currentPinchCenter;
+                    // save for next frame
+                    prevPinchDistance = currentDistance;
+                    draw();
                 }
-                draw();
             }, { passive: false });
 
             canvas.addEventListener('touchend', (e) => {
-                // If we lifted one finger but one remains, reset drag
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                } else {
+                const rect = canvas.getBoundingClientRect();
+                
+                if (e.touches.length === 0) {
+                    // Fingers off screen
                     isDragging = false;
-                }
-                
-                initialPinchDistance = null;
-                lastPinchCenter = null;
-                
-                if(e.touches.length === 0) {
+                    prevPinchDistance = null;
                     mousePos = null;
                     document.getElementById('tooltip').style.opacity = 0;
                     draw();
+                } else if (e.touches.length === 1) {
+                    // Let go of one finger, go back to pan mode
+                    isDragging = true;
+                    prevPinchDistance = null;
+                    lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                    mousePos = { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+                } else {
+                    // Went from 3 to 2 fingers, reset distance so it doesn't jump
+                    prevPinchDistance = Math.max(1, Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    ));
                 }
-            });
-            
-            // Handle touch cancellation (e.g. system gesture takes over)
-            canvas.addEventListener('touchcancel', (e) => {
+            }, { passive: false });
+
+            // if phone rings or something interrupts touch
+            canvas.addEventListener('touchcancel', () => {
                 isDragging = false;
-                initialPinchDistance = null;
-                lastPinchCenter = null;
+                prevPinchDistance = null;
                 mousePos = null;
                 document.getElementById('tooltip').style.opacity = 0;
                 draw();
             });
         }
 
-        // Initialize application on load
+        // Fire everything up when the page is ready
         window.onload = initApp;
     </script>
 </body>
-              </html>
+</html>
